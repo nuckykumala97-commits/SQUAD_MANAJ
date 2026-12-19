@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SQUAD MANAJ — Student Team Finder</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f4f7fb; color: #1e293b; }
+    .navy-bg { background-color: #1e3a6e; }
+    .navy-hover:hover { background-color: #152b54; }
+    .navy-text { color: #1e3a6e; }
+    .gold-accent { color: #eab308; }
+    .gold-bg { background-color: #fef08a; }
+    .sidebar-item.active { background-color: rgba(255, 255, 255, 0.14); border-left: 4px solid #facc15; font-weight: 600; }
+    .sidebar-item { border-left: 4px solid transparent; transition: all 0.2s; }
+    .fade-in { animation: fadeIn 0.25s ease-in-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+  </style>
+</head>
+<body class="antialiased">
+
+  <!-- 1. LOGIN & REGISTRASI VIEW -->
+  <div id="auth-view" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-[#f4f7fb] via-[#eef2f9] to-[#fffbeb]">
+    <div class="max-w-5xl w-full bg-white rounded-3xl shadow-xl overflow-hidden grid md:grid-cols-2 border border-slate-100">
+      <!-- Left Branding Side -->
+      <div class="p-10 flex flex-col justify-between bg-gradient-to-br from-[#1e3a6e] to-[#274b8c] text-white relative overflow-hidden">
+        <div class="absolute -top-16 -right-16 w-48 h-48 rounded-full bg-yellow-400/20 blur-2xl"></div>
+        <div class="absolute -bottom-16 -left-16 w-56 h-56 rounded-full bg-blue-300/15 blur-2xl"></div>
+        <div class="relative z-10">
+          <div class="inline-flex items-center gap-3 bg-white/10 backdrop-blur px-4 py-2 rounded-2xl mb-8">
+            <div class="w-10 h-10 rounded-xl bg-yellow-400 text-[#1e3a6e] flex items-center justify-center font-extrabold text-xl">S</div>
+            <div>
+              <h1 class="font-extrabold tracking-wide text-lg leading-tight">SQUAD MANAJ</h1>
+              <p class="text-[11px] text-blue-100 tracking-wider uppercase">— Student Team Finder —</p>
+            </div>
+          </div>
+          <h2 class="text-3xl font-extrabold leading-snug mb-3">Selamat Datang!</h2>
+          <p class="text-blue-100 text-sm leading-relaxed max-w-sm">
+            Temukan anggota tim terbaik untuk tugas kuliah, proyek akhir, dan kompetisi di Universitas Siber Asia (UNSIA).
+          </p>
+        </div>
+        <div class="relative z-10 mt-10 bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-4 flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-yellow-400/20 text-yellow-300 flex items-center justify-center">
+            <i data-lucide="users" class="w-5 h-5"></i>
+          </div>
+          <div class="text-xs">
+            <p class="font-semibold text-white">Kolaborasi Lebih Terstruktur</p>
+            <p class="text-blue-100">Find Squad, Diskusi & Task Kanban dalam 1 aplikasi.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Form Side -->
+      <div class="p-8 md:p-12 flex flex-col justify-center">
+        <div class="flex border-b border-slate-200 mb-6">
+          <button id="tab-login" onclick="switchAuthTab('login')" class="flex-1 pb-3 font-bold text-sm navy-text border-b-2 border-[#1e3a6e]">Login</button>
+          <button id="tab-register" onclick="switchAuthTab('register')" class="flex-1 pb-3 font-semibold text-sm text-slate-400 border-b-2 border-transparent">Daftar</button>
+        </div>
+
+        <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Email UNSIA</label>
+            <div class="relative">
+              <i data-lucide="mail" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5"></i>
+              <input type="email" id="login-email" value="nucky@unsia.ac.id" required class="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-[#1e3a6e]" placeholder="nama@unsia.ac.id">
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Password</label>
+            <div class="relative">
+              <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5"></i>
+              <input type="password" id="login-password" value="••••••••" required class="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-[#1e3a6e]" placeholder="Masukkan password">
+            </div>
+          </div>
+          <div class="flex items-center justify-between text-xs">
+            <label class="flex items-center gap-2 text-slate-600"><input type="checkbox" checked class="rounded text-[#1e3a6e]"> Ingat saya</label>
+            <a href="#" onclick="alert('Silakan hubungi admin prodi UNSIA untuk reset password.')" class="text-[#1e3a6e] font-semibold hover:underline">Lupa password?</a>
+          </div>
+          <button type="submit" class="w-full navy-bg navy-hover text-white font-bold py-2.5 rounded-xl text-sm shadow-md transition">Login</button>
+          <div class="relative my-4 text-center">
+            <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-slate-200"></div></div>
+            <span class="relative bg-white px-3 text-xs text-slate-400">atau</span>
+          </div>
+          <button type="button" onclick="handleLogin(event)" class="w-full border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold py-2.5 rounded-xl text-sm flex items-center justify-center gap-2 transition">
+            <span class="font-bold text-blue-600">G</span> Masuk dengan Google
+          </button>
+        </form>
+
+        <form id="register-form" onsubmit="handleRegister(event)" class="space-y-4 hidden">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Nama Lengkap</label>
+            <input type="text" id="reg-name" required class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-[#1e3a6e]" placeholder="Nucky Kumala Sari">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Email UNSIA</label>
+            <input type="email" id="reg-email" required class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-[#1e3a6e]" placeholder="nama@unsia.ac.id">
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">Program Studi</label>
+              <select id="reg-prodi" class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-[#1e3a6e]">
+                <option>Manajemen</option>
+                <option>Akuntansi</option>
+                <option>Bisnis Digital</option>
+                <option>Informatika</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">Angkatan</label>
+              <input type="text" id="reg-angkatan" value="2024" class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-[#1e3a6e]">
+            </div>
+          </div>
+          <button type="submit" class="w-full navy-bg navy-hover text-white font-bold py-2.5 rounded-xl text-sm shadow-md transition">Daftar Sekarang</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP LAYOUT -->
+  <div id="app-view" class="hidden min-h-screen flex">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="w-64 navy-bg text-white flex flex-col justify-between shrink-0 fixed inset-y-0 left-0 z-30 transition-transform -translate-x-full md:translate-x-0">
+      <div>
+        <div class="p-5 flex items-center gap-3 border-b border-white/10">
+          <div class="w-9 h-9 rounded-xl bg-yellow-400 text-[#1e3a6e] flex items-center justify-center font-extrabold text-lg">S</div>
+          <div>
+            <h1 class="font-extrabold text-base leading-tight tracking-wide">SQUAD MANAJ</h1>
+            <p class="text-[10px] text-blue-200 uppercase tracking-wider">Student Team Finder</p>
+          </div>
+        </div>
+        <nav class="mt-4 space-y-1">
+          <button onclick="navigate('dashboard')" data-nav="dashboard" class="sidebar-item active w-full flex items-center gap-3 px-5 py-3 text-sm text-blue-50 hover:bg-white/10">
+            <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard
+          </button>
+          <button onclick="navigate('profile')" data-nav="profile" class="sidebar-item w-full flex items-center gap-3 px-5 py-3 text-sm text-blue-50 hover:bg-white/10">
+            <i data-lucide="user" class="w-4 h-4"></i> Profil Mahasiswa
+          </button>
+          <button onclick="navigate('find')" data-nav="find" class="sidebar-item w-full flex items-center gap-3 px-5 py-3 text-sm text-blue-50 hover:bg-white/10">
+            <i data-lucide="search" class="w-4 h-4"></i> Find Squad
+          </button>
+          <button onclick="navigate('recommendation')" data-nav="recommendation" class="sidebar-item w-full flex items-center gap-3 px-5 py-3 text-sm text-blue-50 hover:bg-white/10">
+            <i data-lucide="sparkles" class="w-4 h-4"></i> Squad Recommendation
+          </button>
+          <button onclick="navigate('create')" data-nav="create" class="sidebar-item w-full flex items-center gap-3 px-5 py-3 text-sm text-blue-50 hover:bg-white/10">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i> Create Squad
+          </button>
+          <button onclick="navigate('requests')" data-nav="requests" class="sidebar-item w-full flex items-center justify-between px-5 py-3 text-sm text-blue-50 hover:bg-white/10">
+            <span class="flex items-center gap-3"><i data-lucide="user-plus" class="w-4 h-4"></i> Join Request</span>
+            <span id="req-badge" class="bg-yellow-400 text-[#1e3a6e] text-[10px] font-bold px-2 py-0.5 rounded-full">2</span>
+          </button>
+          <button onclick="navigate('discussion')" data-nav="discussion" class="sidebar-item w-full flex items-center gap-3 px-5 py-3 text-sm text-blue-50 hover:bg-white/10">
+            <i data-lucide="message-square" class="w-4 h-4"></i> Discussion
+          </button>
+          <button onclick="navigate('tasks')" data-nav="tasks" class="sidebar-item w-full flex items-center gap-3 px-5 py-3 text-sm text-blue-50 hover:bg-white/10">
+            <i data-lucide="check-square" class="w-4 h-4"></i> Task Management
+          </button>
+        </nav>
+      </div>
+      <div class="p-4 border-t border-white/10">
+        <button onclick="logout()" class="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-blue-100 hover:text-white hover:bg-white/10 rounded-xl transition">
+          <i data-lucide="log-out" class="w-4 h-4"></i> Keluar
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 md:ml-64 flex flex-col min-h-screen">
+      <!-- Top Header -->
+      <header class="bg-white border-b border-slate-200 px-6 py-3.5 flex items-center justify-between sticky top-0 z-20">
+        <div class="flex items-center gap-3">
+          <button onclick="toggleSidebar()" class="md:hidden p-2 rounded-lg hover:bg-slate-100"><i data-lucide="menu" class="w-5 h-5"></i></button>
+          <h2 id="page-title" class="font-bold text-lg navy-text">Dashboard</h2>
+        </div>
+        <div class="flex items-center gap-4">
+          <button onclick="navigate('requests')" class="relative p-2 text-slate-500 hover:bg-slate-100 rounded-full">
+            <i data-lucide="bell" class="w-5 h-5"></i>
+            <span class="w-2 h-2 bg-red-500 rounded-full absolute top-2 right-2"></span>
+          </button>
+          <div onclick="navigate('profile')" class="flex items-center gap-2.5 cursor-pointer hover:bg-slate-50 py-1 px-2 rounded-xl transition">
+            <div class="w-8 h-8 rounded-full navy-bg text-yellow-300 flex items-center justify-center font-bold text-xs" id="header-avatar">NK</div>
+            <span class="text-sm font-semibold text-slate-700 hidden sm:inline" id="header-name">Nucky Kumala Sari</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Dynamic Pages Container -->
+      <main id="main-content" class="p-6 flex-1 fade-in max-w-6xl w-full mx-auto"></main>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 navy-bg text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium hidden z-50 flex items-center gap-2">
+    <i data-lucide="check-circle" class="w-4 h-4 text-yellow-400"></i>
+    <span id="toast-msg">Berhasil!</span>
+  </div>
+
+  <script>
+    // --- INITIAL DATA (Persisted in localStorage) ---
+    const defaultData = {
+      user: {
+        name: 'Nucky Kumala Sari',
+        email: 'nucky@unsia.ac.id',
+        prodi: 'Manajemen',
+        angkatan: '2024',
+        univ: 'Universitas Siber Asia (UNSIA)',
+        bio: 'Mahasiswa yang aktif, suka belajar hal baru, dan mencari tim terbaik untuk berkembang bersama.'
+      },
+      squads: [
+        { id: 1, name: 'Tim Riset Pemasaran', prodi: 'Manajemen', members: 3, max: 5, desc: 'Riset perilaku konsumen UMKM dan strategi pemasaran digital.', icon: 'bar-chart-2', saved: false, joined: true },
+        { id: 2, name: 'Tim Analisis Data', prodi: 'Manajemen', members: 4, max: 5, desc: 'Olah data penjualan dan visualisasi menggunakan Excel & Python.', icon: 'laptop', saved: false, joined: false },
+        { id: 3, name: 'Tim Proposal Bisnis', prodi: 'Manajemen', members: 3, max: 5, desc: 'Penyusunan business plan dan analisis SWOT untuk kompetisi.', icon: 'lightbulb', saved: false, joined: false },
+        { id: 4, name: 'Tim Digital Marketing', prodi: 'Bisnis Digital', members: 4, max: 5, desc: 'Kampanye media sosial, konten kreatif, dan SEO.', icon: 'megaphone', saved: true, joined: false },
+        { id: 5, name: 'Tim Manajemen Proyek', prodi: 'Manajemen', members: 3, max: 5, desc: 'Perencanaan jadwal, risiko, dan koordinasi tugas akhir.', icon: 'briefcase', saved: false, joined: false },
+        { id: 6, name: 'Tim Analisis Keuangan', prodi: 'Akuntansi', members: 3, max: 5, desc: 'Evaluasi laporan keuangan, rasio, dan proyeksi arus kas.', icon: 'file-spreadsheet', saved: false, joined: false }
+      ],
+      requests: [
+        { id: 101, name: 'Dinda Putri', info: 'Manajemen - Semester 4', squad: 'Tim Riset Pemasaran', status: 'pending' },
+        { id: 102, name: 'Rizky Pratama', info: 'Bisnis Digital - Semester 3', squad: 'Tim Riset Pemasaran', status: 'pending' }
+      ],
+      messages: [
+        { sender: 'Nucky Kumala Sari (Ketua)', time: '10:24', text: 'Halo semua! Yuk mulai diskusi untuk tugas minggu ini.', self: true },
+        { sender: 'Dinda Putri', time: '10:30', text: 'Baik kak, aku siap membantu bagian analisis pasar!', self: false },
+        { sender: 'Rizky Pratama', time: '10:32', text: 'Oke, aku juga siap untuk desain presentasinya.', self: false }
+      ],
+      tasks: [
+        { id: 1, title: 'Analisis Data Pasar', deadline: '20 Des 2026', status: 'todo' },
+        { id: 2, title: 'Penyusunan Laporan', deadline: '22 Des 2026', status: 'todo' },
+        { id: 3, title: 'Desain Presentasi', deadline: '19 Des 2026', status: 'progress' },
+        { id: 4, title: 'Pengumpulan Data', deadline: '21 Des 2026', status: 'progress' },
+        { id: 5, title: 'Riset Referensi', deadline: '15 Des 2026', status: 'done' }
+      ]
+    };
+
+    let state = JSON.parse(localStorage.getItem('squad_manaj_state')) || defaultData;
+    let currentFilter = 'Semua';
+    let currentSearch = '';
+    let reqTab = 'pending';
+
+    function saveState() {
+      localStorage.setItem('squad_manaj_state', JSON.stringify(state));
+      updateBadges();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 2600);
+    }
+
+    function updateBadges() {
+      const pendingCount = state.requests.filter(r => r.status === 'pending').length;
+      const badge = document.getElementById('req-badge');
+      if (badge) {
+        badge.textContent = pendingCount;
+        badge.classList.toggle('hidden', pendingCount === 0);
+      }
+      document.getElementById('header-name').textContent = state.user.name;
+      const initials = state.user.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+      document.getElementById('header-avatar').textContent = initials;
+    }
+
+    // --- AUTH ---
+    function switchAuthTab(tab) {
+      const isLogin = tab === 'login';
+      document.getElementById('login-form').classList.toggle('hidden', !isLogin);
+      document.getElementById('register-form').classList.toggle('hidden', isLogin);
+      document.getElementById('tab-login').className = isLogin
+        ? 'flex-1 pb-3 font-bold text-sm navy-text border-b-2 border-[#1e3a6e]'
+        : 'flex-1 pb-3 font-semibold text-sm text-slate-400 border-b-2 border-transparent';
+      document.getElementById('tab-register').className = !isLogin
+        ? 'flex-1 pb-3 font-bold text-sm navy-text border-b-2 border-[#1e3a6e]'
+        : 'flex-1 pb-3 font-semibold text-sm text-slate-400 border-b-2 border-transparent';
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      document.getElementById('auth-view').classList.add('hidden');
+      document.getElementById('app-view').classList.remove('hidden');
+      updateBadges();
+      navigate('dashboard');
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      state.user.name = document.getElementById('reg-name').value;
+      state.user.email = document.getElementById('reg-email').value;
+      state.user.prodi = document.getElementById('reg-prodi').value;
+      state.user.angkatan = document.getElementById('reg-angkatan').value;
+      saveState();
+      handleLogin(e);
+      showToast('Akun berhasil dibuat!');
+    }
+
+    function logout() {
+      document.getElementById('app-view').classList.add('hidden');
+      document.getElementById('auth-view').classList.remove('hidden');
+    }
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('-translate-x-full');
+    }
+
+    // --- NAVIGATION ---
+    const pageTitles = {
+      dashboard: 'Dashboard',
+      profile: 'Profil Mahasiswa',
+      find: 'Find Squad',
+      recommendation: 'Rekomendasi Squad',
+      create: 'Buat Squad Baru',
+      requests: 'Permintaan Bergabung',
+      discussion: 'Squad Discussion',
+      tasks: 'Task Management'
+    };
+
+    function navigate(page) {
+      document.getElementById('page-title').textContent = pageTitles[page] || 'Dashboard';
+      document.querySelectorAll('.sidebar-item').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.nav === page);
+      });
+      if (window.innerWidth < 768) {
+        document.getElementById('sidebar').classList.add('-translate-x-full');
+      }
+      const main = document.getElementById('main-content');
+      main.innerHTML = '';
+      switch (page) {
+        case 'dashboard': renderDashboard(main); break;
+        case 'profile': renderProfile(main); break;
+        case 'find': renderFindSquad(main); break;
+        case 'recommendation': renderRecommendation(main); break;
+        case 'create': renderCreateSquad(main); break;
+        case 'requests': renderRequests(main); break;
+        case 'discussion': renderDiscussion(main); break;
+        case 'tasks': renderTasks(main); break;
+      }
+      lucide.createIcons();
+    }
+
+    // --- 2. DASHBOARD ---
+    function renderDashboard(el) {
+      const pending = state.requests.filter(r => r.status === 'pending').length;
+      const done = state.tasks.filter(t => t.status === 'done').length;
+      const totalTasks = state.tasks.length;
+      el.innerHTML = `
+        <div class="bg-gradient-to-r from-[#1e3a6e] to-[#2c5298] text-white rounded-3xl p-6 md:p-8 mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-md">
+          <div>
+            <p class="text-yellow-300 text-xs font-bold uppercase tracking-wider mb-1">Selamat Datang Kembali</p>
+            <h3 class="text-2xl font-extrabold mb-1">Halo, ${state.user.name}!</h3>
+            <p class="text-blue-100 text-sm">${state.user.univ} • ${state.user.prodi} (${state.user.angkatan})</p>
+          </div>
+          <div class="flex gap-3">
+            <button onclick="navigate('find')" class="bg-yellow-400 text-[#1e3a6e] font-bold px-4 py-2.5 rounded-xl text-sm hover:bg-yellow-300 transition">Cari Squad</button>
+            <button onclick="navigate('create')" class="bg-white/15 hover:bg-white/25 text-white font-semibold px-4 py-2.5 rounded-xl text-sm transition">+ Buat Squad</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+          <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
+            <p class="text-xs text-slate-500 font-medium">Squad Aktif</p>
+            <p class="text-2xl font-extrabold navy-text mt-1">${state.squads.filter(s => s.joined).length}</p>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
+            <p class="text-xs text-slate-500 font-medium">Join Request Baru</p>
+            <p class="text-2xl font-extrabold text-amber-500 mt-1">${pending}</p>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
+            <p class="text-xs text-slate-500 font-medium">Tugas Selesai</p>
+            <p class="text-2xl font-extrabold text-emerald-600 mt-1">${done}/${totalTasks}</p>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
+            <p class="text-xs text-slate-500 font-medium">Pesan Diskusi</p>
+            <p class="text-2xl font-extrabold navy-text mt-1">${state.messages.length}</p>
+          </div>
+        </div>
+
+        <div class="grid lg:grid-cols-2 gap-6">
+          <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
+            <div class="flex justify-between items-center mb-4">
+              <h4 class="font-bold navy-text">Tugas Terdekat</h4>
+              <button onclick="navigate('tasks')" class="text-xs font-semibold text-[#1e3a6e] hover:underline">Lihat Kanban →</button>
+            </div>
+            <div class="space-y-3">
+              ${state.tasks.slice(0, 3).map(t => `
+                <div class="flex items-center justify-between p-3 bg-slate-50 rounded-xl">
+                  <div>
+                    <p class="font-semibold text-sm text-slate-800">${t.title}</p>
+                    <p class="text-xs text-slate-500">Deadline: ${t.deadline}</p>
+                  </div>
+                  <span class="text-[11px] font-bold px-2.5 py-1 rounded-full ${t.status === 'done' ? 'bg-emerald-100 text-emerald-700' : t.status === 'progress' ? 'bg-amber-100 text-amber-700' : 'bg-blue-100 text-blue-700'}">
+                    ${t.status === 'done' ? 'Done' : t.status === 'progress' ? 'On Progress' : 'To Do'}
+                  </span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
+            <div class="flex justify-between items-center mb-4">
+              <h4 class="font-bold navy-text">Rekomendasi Squad</h4>
+              <button onclick="navigate('recommendation')" class="text-xs font-semibold text-[#1e3a6e] hover:underline">Lihat Semua →</button>
+            </div>
+            <div class="space-y-3">
+              ${state.squads.slice(3, 6).map(s => `
+                <div class="flex items-center justify-between p-3 bg-slate-50 rounded-xl">
+                  <div>
+                    <p class="font-semibold text-sm text-slate-800">${s.name}</p>
+                    <p class="text-xs text-slate-500">${s.prodi} • ${s.members}/${s.max} anggota</p>
+                  </div>
+                  <button onclick="joinSquad(${s.id})" class="text-xs font-bold px-3 py-1.5 rounded-lg ${s.joined ? 'bg-emerald-100 text-emerald-700' : 'navy-bg text-white'}">
+                    ${s.joined ? 'Tergabung' : 'Gabung'}
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- 2. PROFIL MAHASISWA ---
+    function renderProfile(el) {
+      const initials = state.user.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+      el.innerHTML = `
+        <div class="grid md:grid-cols-3 gap-6">
+          <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm text-center">
+            <div class="w-28 h-28 mx-auto rounded-full navy-bg text-yellow-300 flex items-center justify-center text-3xl font-extrabold mb-4 border-4 border-blue-50">
+              ${initials}
+            </div>
+            <h3 class="text-lg font-extrabold navy-text">${state.user.name}</h3>
+            <p class="text-sm text-slate-500 mb-5">Mahasiswa UNSIA</p>
+            <button onclick="editProfileModal()" class="w-full border border-[#1e3a6e] text-[#1e3a6e] hover:bg-blue-50 font-bold py-2 rounded-xl text-sm transition">
+              Edit Profil
+            </button>
+          </div>
+          <div class="md:col-span-2 space-y-6">
+            <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm">
+              <h4 class="font-bold navy-text text-base mb-4">Informasi Akademik</h4>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                <div><span class="text-slate-400 block text-xs">Universitas</span><span class="font-semibold text-slate-800">${state.user.univ}</span></div>
+                <div><span class="text-slate-400 block text-xs">Program Studi</span><span class="font-semibold text-slate-800">${state.user.prodi}</span></div>
+                <div><span class="text-slate-400 block text-xs">Angkatan</span><span class="font-semibold text-slate-800">${state.user.angkatan}</span></div>
+                <div><span class="text-slate-400 block text-xs">Email</span><span class="font-semibold text-slate-800">${state.user.email}</span></div>
+              </div>
+            </div>
+            <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm">
+              <h4 class="font-bold navy-text text-base mb-2">Tentang Saya</h4>
+              <p class="text-sm text-slate-600 leading-relaxed">${state.user.bio}</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function editProfileModal() {
+      const newBio = prompt('Perbarui deskripsi Tentang Saya:', state.user.bio);
+      if (newBio !== null && newBio.trim()) {
+        state.user.bio = newBio.trim();
+        saveState();
+        renderProfile(document.getElementById('main-content'));
+        showToast('Profil berhasil diperbarui!');
+      }
+    }
+
+    // --- 3. FIND SQUAD ---
+    function renderFindSquad(el) {
+      const filters = ['Semua', 'Manajemen', 'Akuntansi', 'Bisnis Digital'];
+      const filtered = state.squads.filter(s => {
+        const matchProdi = currentFilter === 'Semua' || s.prodi === currentFilter;
+        const matchSearch = s.name.toLowerCase().includes(currentSearch.toLowerCase());
+        return matchProdi && matchSearch;
+      });
+      el.innerHTML = `
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+          <div>
+            <h3 class="text-xl font-extrabold navy-text">Find Squad</h3>
+            <p class="text-sm text-slate-500">Cari anggota tim sesuai kebutuhan tugasmu!</p>
+          </div>
+          <div class="relative w-full md:w-72">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+            <input type="text" value="${currentSearch}" oninput="currentSearch=this.value; renderFindSquad(document.getElementById('main-content')); lucide.createIcons();" placeholder="Cari squad..." class="w-full pl-10 pr-4 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-[#1e3a6e]">
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2 mb-6">
+          ${filters.map(f => `
+            <button onclick="currentFilter='${f}'; renderFindSquad(document.getElementById('main-content')); lucide.createIcons();" class="px-4 py-1.5 rounded-full text-xs font-bold transition ${currentFilter === f ? 'navy-bg text-white' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'}">
+              ${f}
+            </button>
+          `).join('')}
+        </div>
+
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          ${filtered.map(s => `
+            <div class="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm flex flex-col justify-between relative">
+              <button onclick="toggleSave(${s.id})" class="absolute top-4 right-4 text-slate-300 hover:text-blue-600">
+                <i data-lucide="heart" class="w-5 h-5 ${s.saved ? 'fill-blue-600 text-blue-600' : ''}"></i>
+              </button>
+              <div class="text-center">
+                <div class="w-16 h-16 mx-auto rounded-2xl bg-blue-50 navy-text flex items-center justify-center mb-4">
+                  <i data-lucide="${s.icon}" class="w-7 h-7"></i>
+                </div>
+                <h4 class="font-bold navy-text text-base mb-1">${s.name}</h4>
+                <span class="inline-block bg-slate-100 text-slate-600 text-[11px] font-semibold px-3 py-0.5 rounded-full mb-2">${s.prodi}</span>
+                <p class="text-xs text-slate-500 mb-3">${s.desc}</p>
+                <p class="text-xs font-semibold text-slate-700 mb-4">${s.members} / ${s.max} anggota</p>
+              </div>
+              <button onclick="joinSquad(${s.id})" class="w-full py-2.5 rounded-xl text-sm font-bold transition ${s.joined ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'navy-bg navy-hover text-white'}">
+                ${s.joined ? 'Sudah Tergabung ✓' : 'Lihat Detail / Gabung →'}
+              </button>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function toggleSave(id) {
+      const sq = state.squads.find(s => s.id === id);
+      if (sq) { sq.saved = !sq.saved; saveState(); navigate('find'); }
+    }
+
+    function joinSquad(id) {
+      const sq = state.squads.find(s => s.id === id);
+      if (sq && !sq.joined) {
+        sq.joined = true;
+        if (sq.members < sq.max) sq.members++;
+        saveState();
+        showToast(`Berhasil bergabung ke ${sq.name}!`);
+        renderFindSquad(document.getElementById('main-content'));
+        lucide.createIcons();
+      }
+    }
+
+    // --- 4. SQUAD RECOMMENDATION ---
+    function renderRecommendation(el) {
+      el.innerHTML = `
+        <div class="flex items-center justify-between mb-6">
+          <div>
+            <h3 class="text-xl font-extrabold navy-text">Rekomendasi Squad</h3>
+            <p class="text-sm text-slate-500">Temukan squad yang cocok untuk minat & jurusannmu!</p>
+          </div>
+          <button onclick="navigate('find')" class="text-sm font-bold navy-text hover:underline">Lihat Semua →</button>
+        </div>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          ${state.squads.slice(3, 6).map(s => `
+            <div class="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm text-center flex flex-col justify-between">
+              <div>
+                <div class="w-16 h-16 mx-auto rounded-2xl bg-yellow-50 text-amber-600 flex items-center justify-center mb-4">
+                  <i data-lucide="${s.icon}" class="w-7 h-7"></i>
+                </div>
+                <h4 class="font-bold navy-text text-base mb-1">${s.name}</h4>
+                <span class="inline-block bg-blue-50 text-[#1e3a6e] text-[11px] font-semibold px-3 py-0.5 rounded-full mb-3">${s.prodi}</span>
+                <p class="text-xs text-slate-500 mb-4">${s.members} / ${s.max} anggota</p>
+              </div>
+              <button onclick="joinSquad(${s.id})" class="w-full py-2.5 rounded-xl text-sm font-bold transition ${s.joined ? 'bg-emerald-50 text-emerald-700' : 'navy-bg navy-hover text-white'}">
+                ${s.joined ? 'Sudah Tergabung' : 'Gabung Squad'}
+              </button>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    // --- 5. CREATE SQUAD ---
+    function renderCreateSquad(el) {
+      el.innerHTML = `
+        <div class="bg-white rounded-3xl p-6 md:p-8 border border-slate-100 shadow-sm max-w-3xl mx-auto">
+          <h3 class="text-xl font-extrabold navy-text mb-1">Buat Squad Baru</h3>
+          <p class="text-sm text-slate-500 mb-6">Ayo bentuk tim impianmu untuk menyelesaikan tugas bersama!</p>
+          <form onsubmit="handleCreateSquad(event)" class="grid md:grid-cols-2 gap-6">
+            <div class="space-y-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Nama Squad *</label>
+                <input type="text" id="sq-name" required placeholder="Contoh: Tim Riset Pemasaran" class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-[#1e3a6e]">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Program Studi *</label>
+                <select id="sq-prodi" class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-[#1e3a6e]">
+                  <option>Manajemen</option>
+                  <option>Akuntansi</option>
+                  <option>Bisnis Digital</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Deskripsi Squad</label>
+                <textarea id="sq-desc" rows="3" placeholder="Jelaskan tujuan dan fokus squad..." class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-[#1e3a6e]"></textarea>
+              </div>
+            </div>
+            <div class="space-y-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-2">Kriteria Anggota</label>
+                <div class="space-y-2 text-sm text-slate-600">
+                  <label class="flex items-center gap-2"><input type="checkbox" class="rounded"> Min. IPK 3.00</label>
+                  <label class="flex items-center gap-2"><input type="checkbox" class="rounded"> Min. Semester 4</label>
+                  <label class="flex items-center gap-2"><input type="checkbox" class="rounded"> Aktif di Organisasi</label>
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Maksimal Anggota</label>
+                <input type="number" id="sq-max" value="5" min="2" max="10" class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-[#1e3a6e]">
+              </div>
+            </div>
+            <div class="md:col-span-2 flex justify-between pt-4 border-t border-slate-100">
+              <button type="button" onclick="navigate('dashboard')" class="px-6 py-2.5 border border-slate-200 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-50">Batal</button>
+              <button type="submit" class="px-6 py-2.5 navy-bg navy-hover text-white rounded-xl text-sm font-bold shadow">Buat Squad →</button>
+            </div>
+          </form>
+        </div>
+      `;
+    }
+
+    function handleCreateSquad(e) {
+      e.preventDefault();
+      state.squads.unshift({
+        id: Date.now(),
+        name: document.getElementById('sq-name').value,
+        prodi: document.getElementById('sq-prodi').value,
+        desc: document.getElementById('sq-desc').value || 'Squad kolaborasi mahasiswa UNSIA.',
+        members: 1,
+        max: Number(document.getElementById('sq-max').value) || 5,
+        icon: 'users',
+        saved: false,
+        joined: true
+      });
+      saveState();
+      showToast('Squad baru berhasil dibuat!');
+      navigate('find');
+    }
+
+    // --- 6. JOIN REQUEST ---
+    function renderRequests(el) {
+      const pending = state.requests.filter(r => r.status === 'pending');
+      const history = state.requests.filter(r => r.status !== 'pending');
+      const list = reqTab === 'pending' ? pending : history;
+      el.innerHTML = `
+        <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm max-w-3xl mx-auto">
+          <h3 class="text-xl font-extrabold navy-text mb-1">Permintaan Bergabung</h3>
+          <p class="text-sm text-slate-500 mb-5">Kelola permintaan bergabung ke squadmu</p>
+          <div class="flex gap-6 border-b border-slate-200 mb-5">
+            <button onclick="reqTab='pending'; renderRequests(document.getElementById('main-content')); lucide.createIcons();" class="pb-2.5 text-sm font-bold border-b-2 ${reqTab === 'pending' ? 'navy-text border-[#1e3a6e]' : 'text-slate-400 border-transparent'}">Aktif (${pending.length})</button>
+            <button onclick="reqTab='history'; renderRequests(document.getElementById('main-content')); lucide.createIcons();" class="pb-2.5 text-sm font-bold border-b-2 ${reqTab === 'history' ? 'navy-text border-[#1e3a6e]' : 'text-slate-400 border-transparent'}">Riwayat (${history.length})</button>
+          </div>
+          <div class="space-y-3">
+            ${list.length === 0 ? `<p class="text-sm text-slate-400 text-center py-8">Belum ada data pada tab ini.</p>` : list.map(r => `
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 bg-slate-50 rounded-2xl">
+                <div class="flex items-center gap-3">
+                  <div class="w-11 h-11 rounded-full navy-bg text-yellow-300 flex items-center justify-center font-bold text-sm">${r.name.split(' ').map(w=>w[0]).join('').slice(0,2)}</div>
+                  <div>
+                    <p class="font-bold text-sm text-slate-800">${r.name}</p>
+                    <p class="text-xs text-slate-500">${r.info}</p>
+                    <p class="text-xs text-slate-600 mt-0.5">Ingin bergabung dengan <strong>${r.squad}</strong>.</p>
+                  </div>
+                </div>
+                ${r.status === 'pending' ? `
+                  <div class="flex gap-2">
+                    <button onclick="handleReq(${r.id}, 'accepted')" class="px-4 py-1.5 navy-bg text-white text-xs font-bold rounded-lg hover:opacity-90">Terima</button>
+                    <button onclick="handleReq(${r.id}, 'rejected')" class="px-4 py-1.5 border border-slate-300 text-slate-600 text-xs font-bold rounded-lg hover:bg-white">Tolak</button>
+                  </div>
+                ` : `<span class="text-xs font-bold px-3 py-1 rounded-full ${r.status === 'accepted' ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}">${r.status === 'accepted' ? 'Diterima' : 'Ditolak'}</span>`}
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function handleReq(id, status) {
+      const r = state.requests.find(x => x.id === id);
+      if (r) {
+        r.status = status;
+        saveState();
+        showToast(status === 'accepted' ? `${r.name} diterima!` : `${r.name} ditolak.`);
+        renderRequests(document.getElementById('main-content'));
+        lucide.createIcons();
+      }
+    }
+
+    // --- 7. SQUAD DISCUSSION ---
+    function renderDiscussion(el) {
+      el.innerHTML = `
+        <div class="bg-white rounded-3xl border border-slate-100 shadow-sm max-w-4xl mx-auto flex flex-col h-[540px]">
+          <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+            <div>
+              <h3 class="font-extrabold navy-text">Squad Discussion</h3>
+              <p class="text-xs text-slate-500">Tim Riset Pemasaran • Diskusi & koordinasi anggota</p>
+            </div>
+            <span class="text-xs font-bold bg-blue-50 text-[#1e3a6e] px-3 py-1.5 rounded-full">Online</span>
+          </div>
+          <div id="chat-box" class="flex-1 p-5 overflow-y-auto space-y-4 bg-slate-50/50">
+            ${state.messages.map(m => `
+              <div class="flex flex-col ${m.self ? 'items-end' : 'items-start'}">
+                <span class="text-[11px] text-slate-400 mb-1">${m.sender} • ${m.time}</span>
+                <div class="max-w-md px-4 py-2.5 rounded-2xl text-sm ${m.self ? 'navy-bg text-white rounded-tr-sm' : 'bg-white border border-slate-200 text-slate-700 rounded-tl-sm'}">
+                  ${m.text}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+          <form onsubmit="sendMsg(event)" class="p-4 border-t border-slate-100 flex gap-2">
+            <input id="chat-input" type="text" required placeholder="Tulis pesan..." class="flex-1 px-4 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-[#1e3a6e]">
+            <button type="submit" class="navy-bg navy-hover text-white px-4 py-2.5 rounded-xl flex items-center justify-center"><i data-lucide="send" class="w-4 h-4"></i></button>
+          </form>
+        </div>
+      `;
+      const box = document.getElementById('chat-box');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function sendMsg(e) {
+      e.preventDefault();
+      const input = document.getElementById('chat-input');
+      if (!input.value.trim()) return;
+      const now = new Date();
+      const time = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+      state.messages.push({ sender: state.user.name + ' (Ketua)', time, text: input.value.trim(), self: true });
+      saveState();
+      renderDiscussion(document.getElementById('main-content'));
+      lucide.createIcons();
+    }
+
+    // --- 8. TASK MANAGEMENT (KANBAN) ---
+    function renderTasks(el) {
+      const cols = [
+        { key: 'todo', label: 'To Do', color: 'border-blue-400' },
+        { key: 'progress', label: 'On Progress', color: 'border-amber-400' },
+        { key: 'done', label: 'Done', color: 'border-emerald-400' }
+      ];
+      el.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+          <div>
+            <h3 class="text-xl font-extrabold navy-text">Task Management</h3>
+            <p class="text-sm text-slate-500">Kelola tugas tim dengan lebih terstruktur</p>
+          </div>
+          <button onclick="addTaskModal()" class="navy-bg navy-hover text-white font-bold px-4 py-2.5 rounded-xl text-sm flex items-center gap-2 self-start">
+            <i data-lucide="plus" class="w-4 h-4"></i> Tambah Tugas
+          </button>
+        </div>
+        <div class="grid md:grid-cols-3 gap-5">
+          ${cols.map(c => {
+            const items = state.tasks.filter(t => t.status === c.key);
+            return `
+              <div class="bg-slate-100/80 rounded-2xl p-4">
+                <div class="flex items-center justify-between mb-3 pb-2 border-b-2 ${c.color}">
+                  <h4 class="font-bold text-sm navy-text">${c.label} (${items.length})</h4>
+                </div>
+                <div class="space-y-3">
+                  ${items.map(t => `
+                    <div class="bg-white p-4 rounded-xl border border-slate-200/70 shadow-sm">
+                      <p class="font-bold text-sm text-slate-800 mb-1">${t.title}</p>
+                      <p class="text-xs text-slate-500 mb-3">Deadline: ${t.deadline}</p>
+                      <div class="flex items-center justify-between">
+                        <div class="flex gap-1">
+                          ${c.key !== 'todo' ? `<button onclick="moveTask(${t.id}, '${c.key === 'done' ? 'progress' : 'todo'}')" class="text-[11px] bg-slate-100 hover:bg-slate-200 px-2 py-1 rounded-md font-semibold">←</button>` : ''}
+                          ${c.key !== 'done' ? `<button onclick="moveTask(${t.id}, '${c.key === 'todo' ? 'progress' : 'done'}')" class="text-[11px] navy-bg text-white px-2.5 py-1 rounded-md font-semibold">→</button>` : ''}
+                        </div>
+                        <button onclick="deleteTask(${t.id})" class="text-slate-300 hover:text-red-500"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function addTaskModal() {
+      const title = prompt('Judul Tugas Baru:');
+      if (!title || !title.trim()) return;
+      const deadline = prompt('Deadline (contoh: 25 Des 2026):', '25 Des 2026') || '25 Des 2026';
+      state.tasks.push({ id: Date.now(), title: title.trim(), deadline, status: 'todo' });
+      saveState();
+      renderTasks(document.getElementById('main-content'));
+      lucide.createIcons();
+      showToast('Tugas berhasil ditambahkan!');
+    }
+
+    function moveTask(id, nextStatus) {
+      const t = state.tasks.find(x => x.id === id);
+      if (t) {
+        t.status = nextStatus;
+        saveState();
+        renderTasks(document.getElementById('main-content'));
+        lucide.createIcons();
+      }
+    }
+
+    function deleteTask(id) {
+      state.tasks = state.tasks.filter(x => x.id !== id);
+      saveState();
+      renderTasks(document.getElementById('main-content'));
+      lucide.createIcons();
+    }
+
+    // Init icons
+    lucide.createIcons();
+  </script>
+</body>
+</html>
